@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar 2027</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #f4f6f8; color: #222; }
+  h1 { text-align: center; }
+  #year { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; max-width: 1100px; margin: 0 auto; }
+  .month { background: #fff; border-radius: 8px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .month h2 { margin: 0 0 8px; font-size: 1.1rem; text-align: center; }
+  table { width: 100%; border-collapse: collapse; text-align: center; }
+  th { font-size: .75rem; color: #666; padding: 4px 0; }
+  td { padding: 6px 0; font-size: .9rem; }
+  th:first-child, td:first-child { color: #c0392b; }
+  td.today { background: #2d7ff9; color: #fff; border-radius: 50%; }
+</style>
+</head>
+<body>
+<h1>2027</h1>
+<div id="year"></div>
+<script>
+const YEAR = 2027;
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const days = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+const today = new Date();
+const root = document.getElementById("year");
+
+months.forEach((name, m) => {
+  const first = new Date(YEAR, m, 1).getDay();
+  const count = new Date(YEAR, m + 1, 0).getDate();
+  let html = `<div class="month"><h2>${name}</h2><table><tr>${days.map(d => `<th>${d}</th>`).join("")}</tr><tr>`;
+  for (let i = 0; i < first; i++) html += "<td></td>";
+  for (let d = 1, col = first; d <= count; d++, col++) {
+    if (col === 7) { html += "</tr><tr>"; col = 0; }
+    const isToday = today.getFullYear() === YEAR && today.getMonth() === m && today.getDate() === d;
+    html += `<td${isToday ? ' class="today"' : ""}>${d}</td>`;
+  }
+  html += "</tr></table></div>";
+  root.insertAdjacentHTML("beforeend", html);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Upload</title>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
+    h1 {
+      color: #0000FF;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      margin: 0 0 16px 0;
+    }
+    #file-input {
+      display: block;
+      min-height: 44px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #file-status {
+      overflow-wrap: anywhere;
+      margin: 8px 0 0 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Please upload your file in the below box</h1>
+  <input type="file" id="file-input">
+  <p id="file-status" role="status" aria-live="polite"></p>
+  <script>
+    var MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+    var MAX_NAME_LENGTH = 255;
+    var TOO_LARGE_MESSAGE = "File is too large. Please choose a file smaller than 25MB.";
+
+    var fileInput = document.getElementById("file-input");
+    var statusEl = document.getElementById("file-status");
+
+    // Last valid selection (null when nothing valid has been chosen yet).
+    var lastValidFile = null;
+    var lastValidName = "";
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function restoreLastValidFile() {
+      if (!lastValidFile) {
+        return false;
+      }
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(lastValidFile);
+        fileInput.files = dt.files;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    var UNSUPPORTED_MESSAGE = "Your browser does not support file selection.";
+    var DIALOG_ERROR_MESSAGE = "The file dialog could not be opened. Please try again.";
+
+    function isFileApiSupported() {
+      try {
+        return typeof window.File !== "undefined" &&
+          typeof window.FileList !== "undefined" &&
+          !!fileInput &&
+          "files" in fileInput;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Shows the dialog error while leaving the previously selected file untouched.
+    function showDialogError() {
+      try {
+        setStatus(DIALOG_ERROR_MESSAGE);
+      } catch (e) {
+        // nothing further to do; keep page usable
+      }
+    }
+
+    function onFileInputChange(event) {
+      var input = event.target;
+      var files = input.files;
+      if (!files || files.length === 0) {
+        return; // leave previous state unchanged
+      }
+      var file = files[0];
+
+      if (file.size >= MAX_FILE_SIZE_BYTES) {
+        input.value = "";
+        restoreLastValidFile();
+        if (lastValidName) {
+          setStatus(TOO_LARGE_MESSAGE + " Current file: " + lastValidName);
+        } else {
+          setStatus(TOO_LARGE_MESSAGE);
+        }
+        return;
+      }
+
+      lastValidFile = file;
+      lastValidName = file.name.slice(0, MAX_NAME_LENGTH);
+      setStatus(lastValidName);
+    }
+
+    function safeOnFileInputChange(event) {
+      try {
+        onFileInputChange(event);
+      } catch (e) {
+        showDialogError();
+      }
+    }
+
+    if (!isFileApiSupported()) {
+      if (statusEl) {
+        statusEl.textContent = UNSUPPORTED_MESSAGE;
+      }
+    } else {
+      try {
+        fileInput.addEventListener("change", safeOnFileInputChange);
+      } catch (e) {
+        showDialogError();
+      }
+    }
+  </script>
+</body>
+</html>

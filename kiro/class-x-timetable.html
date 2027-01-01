@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class X Timetable</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #1f2937; }
+  h1 { margin-bottom: 4px; }
+  p.sub { margin-top: 0; color: #6b7280; }
+  table { border-collapse: collapse; width: 100%; max-width: 1000px; }
+  th, td { border: 1px solid #d1d5db; padding: 8px 10px; text-align: center; }
+  th { background: #1e40af; color: #fff; }
+  td.time { background: #f3f4f6; font-weight: 600; white-space: nowrap; }
+  tr.break td { background: #fef3c7; color: #92400e; font-style: italic; }
+  tr.lunch td { background: #fde68a; color: #78350f; font-weight: 600; }
+  .subj { font-weight: 600; }
+  .teacher { display: block; font-size: 12px; color: #6b7280; }
+  .Tamil { background: #fee2e2; } .English { background: #dbeafe; }
+  .Maths { background: #dcfce7; } .Science { background: #ede9fe; }
+  .History { background: #ffedd5; } .Geography { background: #cffafe; }
+</style>
+</head>
+<body>
+<h1>Class X Timetable</h1>
+<p class="sub">Monday to Friday · 6 periods and 3 breaks per day · each subject has 5 periods a week</p>
+<table id="tt"></table>
+<script>
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const subjects = [
+    { name: "Tamil", teacher: "Ms. Lakshmi" },
+    { name: "English", teacher: "Mr. Arun" },
+    { name: "Maths", teacher: "Ms. Rao" },
+    { name: "Science", teacher: "Mr. Kumar" },
+    { name: "History", teacher: "Ms. Devi" },
+    { name: "Geography", teacher: "Mr. Siva" },
+  ];
+  // Fixed daily schedule: 6 periods, 3 breaks
+  const schedule = [
+    { t: "09:00–10:00", p: 1 },
+    { t: "10:00–11:00", p: 2 },
+    { t: "11:00–11:15", b: "Break" },
+    { t: "11:15–12:15", p: 3 },
+    { t: "12:15–12:45", b: "Lunch" },
+    { t: "12:45–13:45", p: 4 },
+    { t: "13:45–14:45", p: 5 },
+    { t: "14:45–15:00", b: "Break" },
+    { t: "15:00–16:00", p: 6 },
+  ];
+  let html = "<tr><th>Time</th>" + days.map(d => `<th>${d}</th>`).join("") + "</tr>";
+  for (const row of schedule) {
+    if (row.b) {
+      html += `<tr class="${row.b === "Lunch" ? "lunch" : "break"}"><td class="time">${row.t}</td>` +
+              `<td colspan="5">${row.b}</td></tr>`;
+    } else {
+      html += `<tr><td class="time">Period ${row.p}<br>${row.t}</td>`;
+      days.forEach((_, d) => {
+        // Rotation: each subject once per day, no teacher double-booked
+        const s = subjects[(row.p - 1 + d) % 6];
+        html += `<td class="${s.name}"><span class="subj">${s.name}</span><span class="teacher">${s.teacher}</span></td>`;
+      });
+      html += "</tr>";
+    }
+  }
+  document.getElementById("tt").innerHTML = html;
+</script>
+</body>
+</html>
